@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { conciertos } from './data/conciertos';
 import { filtrar, agregar, quitar, hora, minutosTotales } from './utils/agenda';
+import ConciertoList from './ConciertoList';
 
 function Cartel({ items, onAgregar }) {
-  return <section><h2>Cartel ({items.length})</h2><ul>
-    {items.map(c => <li key={c.id}>{c.artista} · {hora(c.inicio)} <button type="button" onClick={() => onAgregar(c)}>Añadir</button></li>)}
-  </ul></section>;
+  return <section><h2>Cartel ({items.length})</h2><div>
+    {items.map(c => <div key={c.id}> <ConciertoList concierto={items}/> <button type="button" onClick={() => onAgregar(c)}>Añadir</button></div>)}
+  </div>
+  </section>;
 }
 
 export default function App() {
