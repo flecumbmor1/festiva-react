@@ -3,17 +3,20 @@ import { conciertos } from './data/conciertos';
 import { filtrar, agregar, quitar, hora, minutosTotales } from './utils/agenda';
 import ConciertoList from './ConciertoList';
 
-function Cartel({ items, onAgregar }) {
-  return <section><h2>Cartel ({items.length})</h2><div>
-    {items.map(c => <div key={c.id}> <ConciertoList concierto={items}/> <button type="button" onClick={() => onAgregar(c)}>Añadir</button></div>)}
-  </div>
-  </section>;
+function Cartel({ items, onAgregar, textoBoton }) {
+  return (
+    <section>
+      <h2>Cartel ({items.length})</h2>
+      <ConciertoList conciertos={items} onAccion={onAgregar} textoBoton={textoBoton}  />
+    </section>
+  );
 }
 
 export default function App() {
   const [texto, setTexto] = useState('');
   const [genero, setGenero] = useState('todos');
   const [consulta, setConsulta] = useState({ texto: '', genero: 'todos' });
+ // ARRAY DE AGENDA
   const [agenda, setAgenda] = useState([]);
   const [mensaje, setMensaje] = useState('');
   const generos = [...new Set(conciertos.map(c => c.genero))];
@@ -23,6 +26,10 @@ export default function App() {
     setAgenda(resultado.agenda);
     setMensaje(resultado.mensaje);
   }
+  function eliminar(concierto) {
+  setAgenda(actual => quitar(actual, concierto.id));
+  setMensaje('');
+}
   return <main><h1>Festival React</h1>
     <form onSubmit={e => { e.preventDefault(); setConsulta({ texto, genero }); }}>
       <label htmlFor="artista">Artista</label>
@@ -34,11 +41,10 @@ export default function App() {
       </select>
       <button type="submit">Consultar</button>
     </form>
-    <Cartel items={cartel} onAgregar={seleccionar} />
+    <Cartel items={cartel} onAgregar={seleccionar} textoBoton="Añadir" />
     <section><h2>Mi agenda · {minutosTotales(agenda)} min</h2>
-      <p role="status">{mensaje}</p><ul>
-      {agenda.map(c => <li key={c.id}>{c.artista} <button type="button" onClick={() => setAgenda(actual => quitar(actual, c.id))}>Quitar</button></li>)}
-      </ul>
+      <p role="status">{mensaje}</p>
+      <ConciertoList conciertos={agenda} onAccion={eliminar} textoBoton="Quitar"  />
     </section>
   </main>;
 }
