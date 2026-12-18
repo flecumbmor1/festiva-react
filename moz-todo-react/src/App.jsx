@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { conciertos } from './data/conciertos';
 import { filtrar, agregar, quitar, hora, minutosTotales } from './utils/agenda';
 import ConciertoList from './ConciertoList';
@@ -13,14 +13,23 @@ function Cartel({ items, onAgregar, textoBoton }) {
 }
 
 export default function App() {
+  const [conciertos,setConciertos] = useState([]);
   const [texto, setTexto] = useState('');
   const [genero, setGenero] = useState('todos');
   const [consulta, setConsulta] = useState({ texto: '', genero: 'todos' });
  // ARRAY DE AGENDA
   const [agenda, setAgenda] = useState([]);
   const [mensaje, setMensaje] = useState('');
-  const generos = [...new Set(conciertos.map(c => c.genero))];
+ useEffect(() => {
+  // Pedir conciertos
+fetch("/api/conciertos")
+    .then(res => res.json())
+    .then(body => setConciertos(body))
+    .catch(err => console.error('Error cargando conciertos:', err));
+}, []);
+
   const cartel = filtrar(conciertos, consulta.texto, consulta.genero);
+  const generos = [...new Set(conciertos.map(c => c.genero))];
   function seleccionar(concierto) {
     const resultado = agregar(agenda, concierto);
     setAgenda(resultado.agenda);

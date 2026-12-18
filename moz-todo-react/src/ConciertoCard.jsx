@@ -11,7 +11,7 @@ return (
       
       <button type="button" onClick={() => onAccion(concierto)}>
           {textoBoton}
-        </button>
+      </button>
     </article>
   );
 }
